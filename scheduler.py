@@ -44,6 +44,9 @@ def check_and_notify() -> None:
         if not _should_fire(now, settings.frequency):
             return
 
+        if not settings.tracking_enabled:
+            return
+
         # Guards against firing twice for the same boundary minute
         # (e.g. if the tick job somehow runs more than once in a minute,
         # or the app restarts right at a boundary).

@@ -24,6 +24,10 @@
                 Test notification sent — check your phone.
             {% elif sync_status == "notify-error" %}
                 Test notification failed — check server logs.
+            {% elif sync_status == "tracking-off" %}
+                Tracking paused — no reminders until your next check-in or "Resume tracking."
+            {% elif sync_status == "tracking-on" %}
+                Tracking resumed.
             {% endif %}
         </p>
         {% endif %}
@@ -93,6 +97,16 @@
             Last check-in: <span class="mono">{{ last_entry.timestamp }}</span> — {{ last_entry.category }} / {{ last_entry.task }}
         </p>
         {% endif %}
+
+        <p class="log__trackingstatus">
+            Tracking: <strong>{% if tracking_enabled %}On{% else %}Off{% endif %}</strong>
+        </p>
+
+        <form method="POST" action="/toggle-tracking">
+            <button type="submit" class="log__syncbutton">
+                {% if tracking_enabled %}Stop tracking for today{% else %}Resume tracking{% endif %}
+            </button>
+        </form>
 
         <form method="POST" action="/sync">
             <button type="submit" class="log__syncbutton">Sync to Sheets now</button>

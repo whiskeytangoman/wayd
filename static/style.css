@@ -161,6 +161,16 @@ html, body {
     color: var(--ink);
 }
 
+.log__trackingstatus {
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: var(--ink-dim);
+}
+
+.log__trackingstatus strong {
+    color: var(--ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
     * {
         transition: none !important;

@@ -39,6 +39,14 @@ def _run_column_migrations() -> None:
             conn.commit()
         logger.info("Migrated: added settings.last_notified column")
 
+    if "tracking_enabled" not in existing_columns:
+        with engine.connect() as conn:
+            conn.execute(
+                text("ALTER TABLE settings ADD COLUMN tracking_enabled BOOLEAN DEFAULT 1")
+            )
+            conn.commit()
+        logger.info("Migrated: added settings.tracking_enabled column")
+
 
 _run_column_migrations()
 
@@ -89,6 +97,7 @@ async def home(request: Request, db: Session = Depends(get_db)):
             "last_entry": last_entry,
             "current_time": datetime.now().strftime("%Y-%m-%dT%H:%M"),
             "frequency": settings.frequency,
+            "tracking_enabled": settings.tracking_enabled,
             "sync_status": request.query_params.get("sync_status"),
         },
     )
@@ -111,12 +120,23 @@ async def create_checkin(
 
     settings = get_settings(db)
     settings.frequency = frequency
+    settings.tracking_enabled = True  # logging an entry always resumes reminders
 
     db.commit()
 
     sync_status = _try_sync(db)
 
     return RedirectResponse(url=f"/?sync_status={sync_status}", status_code=303)
+
+
+@app.post("/toggle-tracking")
+async def toggle_tracking(db: Session = Depends(get_db)):
+    settings = get_settings(db)
+    settings.tracking_enabled = not settings.tracking_enabled
+    db.commit()
+
+    status = "tracking-off" if not settings.tracking_enabled else "tracking-on"
+    return RedirectResponse(url=f"/?sync_status={status}", status_code=303)
 
 
 @app.post("/sync")

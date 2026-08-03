@@ -34,3 +34,5 @@ class Settings(Base):
     frequency = Column(Integer, default=60)  # minutes: 30, 60, or 120
 
     last_notified = Column(DateTime, nullable=True)  # last clock boundary a reminder fired for
+
+    tracking_enabled = Column(Boolean, default=True)  # False = reminders paused (e.g. end of day)
