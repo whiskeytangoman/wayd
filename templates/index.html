@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WAYD</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <main class="log">
+        <h1 class="log__title">What are you doing?</h1>
+
+        {% if sync_status %}
+        {% set status_class = "error" if sync_status in ["error", "notify-error"] else ("synced" if sync_status.startswith("synced-") or sync_status == "notify-ok" else "") %}
+        <p class="log__syncstatus log__syncstatus--{{ status_class }}">
+            {% if sync_status == "up-to-date" %}
+                Sheet already up to date.
+            {% elif sync_status.startswith("synced-") %}
+                Synced {{ sync_status.split('-')[1] }} entr{{ "y" if sync_status.split('-')[1] == "1" else "ies" }} to Google Sheets.
+            {% elif sync_status == "error" %}
+                Sync failed — check server logs. Your check-in was still saved locally.
+            {% elif sync_status == "notify-ok" %}
+                Test notification sent — check your phone.
+            {% elif sync_status == "notify-error" %}
+                Test notification failed — check server logs.
+            {% endif %}
+        </p>
+        {% endif %}
+
+        <form class="log__form" method="POST" action="/checkin">
+
+            <div class="field">
+                <label for="timestamp" class="field__label">Time</label>
+                <input
+                    type="datetime-local"
+                    id="timestamp"
+                    name="timestamp"
+                    class="field__input field__input--mono"
+                    value="{{ current_time }}"
+                >
+            </div>
+
+            <div class="field">
+                <label for="category" class="field__label">Category</label>
+                <input
+                    type="text"
+                    id="category"
+                    name="category"
+                    class="field__input"
+                    placeholder="e.g. work, admin, break"
+                    autocomplete="off"
+                >
+                {% if last_entry %}
+                <button type="button" class="field__repeat" data-target="category" data-value="{{ last_entry.category }}">
+                    Same as last <span class="field__repeat-value">({{ last_entry.category }})</span>
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="field">
+                <label for="task" class="field__label">Task</label>
+                <input
+                    type="text"
+                    id="task"
+                    name="task"
+                    class="field__input"
+                    placeholder="what specifically"
+                    autocomplete="off"
+                >
+                {% if last_entry %}
+                <button type="button" class="field__repeat" data-target="task" data-value="{{ last_entry.task }}">
+                    Same as last <span class="field__repeat-value">({{ last_entry.task }})</span>
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="field">
+                <label for="frequency" class="field__label">Remind me every</label>
+                <select id="frequency" name="frequency" class="field__input">
+                    <option value="30" {% if frequency == 30 %}selected{% endif %}>30 minutes</option>
+                    <option value="60" {% if frequency == 60 %}selected{% endif %}>Hour</option>
+                    <option value="120" {% if frequency == 120 %}selected{% endif %}>2 hours</option>
+                </select>
+            </div>
+
+            <button type="submit" class="log__submit">Log it</button>
+
+        </form>
+
+        {% if last_entry %}
+        <p class="log__lastcheck">
+            Last check-in: <span class="mono">{{ last_entry.timestamp }}</span> — {{ last_entry.category }} / {{ last_entry.task }}
+        </p>
+        {% endif %}
+
+        <form method="POST" action="/sync">
+            <button type="submit" class="log__syncbutton">Sync to Sheets now</button>
+        </form>
+
+        <form method="POST" action="/test-notify">
+            <button type="submit" class="log__syncbutton">Send test notification</button>
+        </form>
+
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+Jinja2
+SQLAlchemy
+python-multipart
+python-dotenv
+gspread
+google-auth
+apscheduler
+requests
